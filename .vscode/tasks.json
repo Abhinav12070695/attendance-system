@@ -1,0 +1,67 @@
+{
+  // Terminal > Run Task... lists these. Ctrl+Shift+B runs "Start app".
+  // The tasks call the same scripts\*.bat files you can run by hand.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup backend (first time)",
+      "detail": "Creates backend\\.venv, installs Python packages, creates backend\\.env and prepares MongoDB. Safe to run again.",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "scripts\\setup-backend.bat"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Backend",
+      "detail": "FastAPI on http://127.0.0.1:8000",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "scripts\\start-backend.bat"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "attendance-backend",
+        "pattern": { "regexp": "a^" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "Started server process|Waiting for application startup",
+          "endsPattern": "Application startup complete|Uvicorn running on|virtual environment is missing|\\.env is missing"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "app" }
+    },
+    {
+      "label": "Frontend",
+      "detail": "Vite dev server on http://localhost:5173 (installs packages the first time)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "scripts\\start-frontend.bat"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "attendance-frontend",
+        "pattern": { "regexp": "a^" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "VITE|Installing frontend packages|> ",
+          "endsPattern": "Local:"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "app" }
+    },
+    {
+      "label": "Start app",
+      "detail": "Starts the backend and the frontend side by side, then opens the app in your browser",
+      "dependsOn": ["Backend", "Frontend"],
+      "dependsOrder": "parallel",
+      "type": "process",
+      "command": "rundll32.exe",
+      "args": ["url.dll,FileProtocolHandler", "http://localhost:5173"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "never" },
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

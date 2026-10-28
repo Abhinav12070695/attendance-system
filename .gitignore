@@ -1,0 +1,42 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node / build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Personal data: employee photos are stored here. Never commit them.
+backend/storage/
+
+# DeepFace model weights (downloaded on first use, ~90 MB)
+.deepface/
+
+# Local databases and logs
+data/
+*.log
+
+# Editors / OS
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Browser test output and saved session
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.auth/

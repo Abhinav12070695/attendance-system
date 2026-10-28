@@ -1,0 +1,6 @@
+# Optional: enables FACE_ANTI_SPOOFING=true (DeepFace MiniFASNet presentation-attack check).
+# Install after requirements-face.txt. On Windows and macOS the PyPI wheel is CPU-only
+# (~200 MB). On Linux, the PyPI wheel bundles CUDA libraries (several GB); for a CPU-only
+# Linux install use:  pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# The model weights (~2 MB) download from GitHub on first use.
+torch==2.5.1

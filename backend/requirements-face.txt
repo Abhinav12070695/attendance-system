@@ -1,0 +1,13 @@
+# Face recognition stack. Install AFTER requirements.txt.
+# Use Python 3.10, 3.11 or 3.12: TensorFlow 2.18 has no Python 3.13 wheels.
+#
+# DeepFace 0.0.93 + TensorFlow 2.18 + tf-keras 2.18 works with numpy 2.0.x.
+# OpenCV: deepface needs opencv-python and its retina-face dependency needs
+# opencv-contrib-python-headless. Both write the same `cv2` package, so they
+# MUST be the same version. Left unpinned, pip picks OpenCV 5.x, which breaks
+# DeepFace's default detector (cv2.CascadeClassifier missing).
+deepface==0.0.93
+tensorflow==2.18.0
+tf-keras==2.18.0
+opencv-python==4.10.0.84
+opencv-contrib-python-headless==4.10.0.84

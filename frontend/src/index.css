@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens: dark glass. RGB triplets so Tailwind can apply opacity.
+   Text pairings checked against WCAG AA (4.5:1) on the lightest glass surface (hovered glass
+   over the brightest ambient glow): ink 10.5, muted 5.5, subtle 4.7, accent-ink 5.8,
+   success 5.9, warning 6.8, danger 4.7; white on accent-strong 4.7. */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --app-bg: 8 13 26; /* #080d1a */
+    --app-bg-deep: 5 9 19;
+    --ink: 244 247 255; /* #f4f7ff */
+    --muted: 170 182 204; /* #aab6cc */
+    --subtle: 156 168 194;
+    --line: 255 255 255;
+    --accent: 99 140 255; /* #638cff */
+    --accent-strong: 74 104 234; /* filled buttons: white text stays AA */
+    --accent-ink: 160 184 255; /* accent text on glass */
+    --accent-violet: 146 112 255; /* #9270ff */
+    --success: 54 211 153; /* #36d399 */
+    --warning: 251 191 101; /* #fbbf65 */
+    --danger: 255 128 146; /* #ff8092: AA as text on every glass surface */
+
+    --glass-bg: rgb(255 255 255 / 0.065);
+    --glass-bg-hover: rgb(255 255 255 / 0.1);
+    --glass-border: rgb(255 255 255 / 0.13);
+    --glass-highlight: rgb(255 255 255 / 0.06);
+    --glass-blur: 18px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: rgb(var(--app-bg));
+  }
+  body {
+    @apply min-h-dvh font-sans text-sm text-ink antialiased;
+    /* No body background: the html background and the fixed ambient glow (z-index -10) show through. */
+    font-feature-settings: "tnum" 1, "cv11" 1; /* tabular figures: times and counts line up */
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.35);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="month"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Frosted glass surface. Text sits on it at full contrast. */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    box-shadow:
+      0 8px 32px rgb(0 0 0 / 0.2),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+  /* Overlays (dialogs, menus, drawer): less transparent so foreground text stays readable. */
+  .glass-strong {
+    background: rgb(15 22 42 / 0.88);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow:
+      0 24px 64px rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.07);
+  }
+  /* Recessed field surface for inputs: opaque enough for clear text and placeholders. */
+  .field {
+    background: rgb(6 10 22 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .field:hover {
+    border-color: rgb(255 255 255 / 0.22);
+  }
+  .field:focus-within,
+  .field:focus {
+    border-color: rgb(var(--accent) / 0.8);
+    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.22);
+    outline: none;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 25%, rgb(255 255 255 / 0.11) 50%, rgb(255 255 255 / 0.05) 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-control;
+  }
+}
+
+/* Fallbacks: no backdrop-filter support, or the person asked for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgb(19 27 50 / 0.95);
+  }
+  .glass-strong {
+    background: rgb(15 22 42 / 0.98);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: rgb(19 27 50);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-strong {
+    background: rgb(15 22 42);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+/* Touch devices are often low-powered phones: lighter blur keeps scrolling smooth. */
+@media (pointer: coarse) {
+  :root {
+    --glass-blur: 12px;
+  }
+}

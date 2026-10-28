@@ -1,0 +1,66 @@
+# Production stack: MongoDB (private) + app + Caddy (automatic HTTPS).
+#
+# 1. Point a domain's DNS A record at the server.
+# 2. Create backend/.env from backend/.env.example (real secrets; leave MONGO_URI as is).
+# 3. From the project root:
+#      DOMAIN=attendance.example.com docker compose -f deploy/docker-compose.yml up -d --build
+# 4. Open https://attendance.example.com and complete first-run setup.
+#
+# MongoDB has no published port: only the app container can reach it.
+
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: ../backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      SERVE_FRONTEND_DIR: /app/frontend/dist
+      UPLOAD_DIR: /data/uploads
+      # Served over HTTPS by Caddy: the refresh cookie must be HTTPS-only.
+      COOKIE_SECURE: "true"
+      # The browser talks to one origin through Caddy, so CORS needs only that origin.
+      CORS_ORIGINS: https://${DOMAIN:?Set DOMAIN, e.g. DOMAIN=attendance.example.com}
+    volumes:
+      - uploads:/data/uploads          # employee photos: back this up
+      - deepface-cache:/home/app/.deepface
+    depends_on:
+      mongo:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+volumes:
+  mongo-data:
+  uploads:
+  deepface-cache:
+  caddy-data:
+  caddy-config:
